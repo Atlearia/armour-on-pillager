@@ -7,7 +7,8 @@ package model;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
-import net.minecraft.ArmorItem;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.equipment.EquipmentType; //Replacement of ArmorItem 1.21.7 because mojang is fuckign aishiodhodsgahl
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -20,6 +21,8 @@ import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.entity.mob.IllagerEntity.State;
+import net.minecraft.item.equipment.ArmorMaterial;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.client.model.ModelPart;
 
@@ -29,7 +32,7 @@ public class IllagerBipedModel<T extends IllagerEntity> extends BipedEntityModel
     public ModelPart arms;
     public BipedEntityModel.ArmPose leftArmPose = BipedEntityModel.ArmPose.EMPTY;
     public BipedEntityModel.ArmPose rightArmPose = BipedEntityModel.ArmPose.EMPTY;
-    //FIXME: last two are placeholder fields to match the original code
+    //FIXME: last two are placeholder fields
 
 
     public IllagerBipedModel(ModelPart part) {
@@ -78,7 +81,8 @@ public class IllagerBipedModel<T extends IllagerEntity> extends BipedEntityModel
         }
 
         this.jacket.copyTransform(this.body);
-        boolean isWearingChestplateOrLeggings = illagerEntity.getEquippedStack(EquipmentSlot.CHEST).getItem() instanceof class_1738 || illagerEntity.getEquippedStack(EquipmentSlot.LEGS).getItem() instanceof class_1738;
+        // outdated boolean isWearingChestplateOrLeggings = illagerEntity.getEquippedStack(EquipmentSlot.CHEST).getItem() instanceof ArmorItem || illagerEntity.getEquippedStack(EquipmentSlot.LEGS).getItem() instanceof ArmorItem;
+        boolean isWearingChestplateOrLeggings = illagerEntity.getEquippedStack(EquipmentSlot.CHEST).isIn(ItemTags.CHEST_ARMOR) || illagerEntity.getEquippedStack(EquipmentSlot.LEGS).isIn(ItemTags.LEG_ARMOR);
         this.jacket.visible = !isWearingChestplateOrLeggings;
         this.arms.originY = 3.0F;
         this.arms.originZ = -1.0F;
@@ -86,9 +90,9 @@ public class IllagerBipedModel<T extends IllagerEntity> extends BipedEntityModel
         switch (currentArmPose) {
             case ATTACKING:
                 if (illagerEntity.getMainHandStack().isEmpty()) {
-                    ArmPosing.zombieArms(this.leftArm, this.rightArm, true, this.field_3447, h);
+                    ArmPosing.zombieArms(this.leftArm, this.rightArm, true, this.handSwingProgress, h);
                 } else {
-                    ArmPosing.method_29351(this.rightArm, this.leftArm, illagerEntity, this.field_3447, h);
+                    ArmPosing.meleeAttack(this.rightArm, this.leftArm, illagerEntity, this.handSwingProgress, h);
                 }
                 break;
             case SPELLCASTING:
@@ -115,6 +119,7 @@ public class IllagerBipedModel<T extends IllagerEntity> extends BipedEntityModel
                 this.leftArm.roll = -2.3561945F;
                 this.leftArm.yaw = 0.0F;
         }
+
 
     }
 }
